@@ -83,16 +83,13 @@ export default function ContractFlagger({
           language="solidity"
           style={atomDark}
           showLineNumbers={true}
-          // Customizing the line numbers
           lineNumberStyle={{
             minWidth: "3em",
             paddingRight: "1em",
             color: "#4b5563",
             userSelect: "none",
           }}
-          // This is the "magic" part: it wraps every line in a div
           wrapLines={true}
-          // This function injects our dynamic Tailwind classes and the data-line ID
           lineProps={(lineNumber) => ({
             style: { display: "block" },
             className: getLineStyle(lineNumber),
