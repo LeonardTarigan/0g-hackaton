@@ -129,4 +129,20 @@
   html {
     @apply font-sans;
     }
+
+  ::-webkit-scrollbar {
+    @apply w-1;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-mist-800;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-mist-500 rounded-full;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-mist-400;
+  }
 }
