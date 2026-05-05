@@ -77,8 +77,8 @@ const DashboardPage = () => {
     <div className="flex h-full w-full gap-6">
       <section className="flex shrink-0 basis-[20%] flex-col rounded-xl border border-mist-700 bg-mist-900">
         <div className="flex items-center gap-2 px-6 py-3 font-bold text-mist-400">
-          <BroadcastIcon size={24} />
-          <h2>LIVE FEED</h2>
+          <BroadcastIcon size={20} />
+          <h2 className="text-sm">LIVE FEED</h2>
         </div>
         <div className="grow space-y-3 overflow-y-auto border-t border-mist-700 p-6">
           {[...Array(10)].map((_, index) => (
@@ -94,8 +94,8 @@ const DashboardPage = () => {
           onSubmit={handleSubmit(onSubmit)}
           className="w-full basis-[40%] rounded-xl border border-mist-700 bg-mist-900"
         >
-          <div className="px-6 py-3 flex items-center gap-2 font-bold text-mist-400 uppercase">
-            <CrosshairIcon size={24}/>
+          <div className="px-6 py-3 text-sm flex items-center gap-2 font-bold text-mist-400 uppercase">
+            <CrosshairIcon size={20}/>
             <h2>Annotate Contract</h2>
           </div>
           <div className="space-y-4 border-t border-mist-700 p-6">
@@ -128,7 +128,6 @@ const DashboardPage = () => {
               />
             </Field>
 
-            {/* Severity Select */}
             <Field>
               <FieldLabel>Severity</FieldLabel>
               <Controller
@@ -182,8 +181,8 @@ const DashboardPage = () => {
         </form>
 
         <div className="h-full flex flex-col w-full grow-0 basis-[60%] overflow-auto rounded-xl border border-mist-700 bg-mist-900">
-          <div className="z-10 flex items-center gap-2 border-b border-mist-700 bg-mist-900 px-6 py-3 font-bold text-mist-400 uppercase">
-            <CodeSimpleIcon size={24} />
+          <div className="z-10 text-sm flex items-center gap-2 border-b border-mist-700 bg-mist-900 px-6 py-3 font-bold text-mist-400 uppercase">
+            <CodeSimpleIcon size={20} />
             <h2>Annotated codes</h2>
           </div>
 

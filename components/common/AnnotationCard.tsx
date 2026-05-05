@@ -26,12 +26,13 @@ export const AnnotationCard = ({ flag, sourceCode }: AnnotationCardProps) => {
             variant="outline"
             className="border-mist-600 text-xs text-mist-400 uppercase"
           >
-            Lines {flag.startLine}-{flag.endLine}
+            Line{" "}
+            {flag.startLine === flag.endLine
+              ? flag.startLine
+              : `${flag.startLine}-${flag.endLine}`}
           </Badge>
         </div>
-        <span className="font-mono text-xs text-mist-500">
-          {flag.category}
-        </span>
+        <span className="font-mono text-xs text-mist-500">{flag.category}</span>
       </div>
 
       <div className="max-w-full overflow-x-auto rounded-md font-mono text-xs leading-relaxed whitespace-pre text-mist-300">

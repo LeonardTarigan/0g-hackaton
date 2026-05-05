@@ -121,7 +121,7 @@ const ContractTraceGraphModal = () => {
         </Button>
       </DialogTrigger>
 
-      <DialogContent className="flex h-[90vh] w-full max-w-[95vw]! flex-col overflow-hidden border-mist-700 bg-mist-900 p-0 shadow-2xl">
+      <DialogContent className="flex h-[90vh] w-full max-w-[85vw]! flex-col overflow-hidden border-mist-700 bg-mist-900 p-0 shadow-2xl">
         <DialogHeader className="flex shrink-0 flex-row items-center justify-between space-y-0 border-b border-mist-700 px-6 py-4">
           <div className="space-y-1">
             <DialogTitle className="flex items-center gap-2 text-sm font-bold tracking-widest text-mist-200 uppercase">
