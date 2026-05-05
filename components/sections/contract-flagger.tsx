@@ -1,27 +1,13 @@
 "use client"
 
 import { Flag, LineSelection } from "@/app/dashboard/page"
+import { MOCK_CODE } from "@/data/mock-code"
+import { MOCK_TRACE } from "@/data/trace"
 import { Dispatch, SetStateAction, useRef } from "react"
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter"
 import { atomDark } from "react-syntax-highlighter/dist/esm/styles/prism"
-
-const MOCK_CODE = `// SPDX-License-Identifier: MIT
-pragma solidity ^0.8.0;
-
-contract VictimContract {
-    mapping(address => uint256) public balances;
-
-    function withdraw(uint256 _amount) public {
-        require(balances[msg.sender] >= _amount);
-        
-        (bool success, ) = msg.sender.call{value: _amount}("");
-        require(success);
-        
-        balances[msg.sender] -= _amount;
-    }
-
-    receive() external payable {}
-}`
+import ContractJsonModal from "../common/ContractJsonModal"
+import ContractTraceGraphModal from "../common/ContractTraceGraphModal"
 
 export default function ContractFlagger({
   flags,
@@ -58,27 +44,31 @@ export default function ContractFlagger({
   }
 
   const getLineStyle = (lineNumber: number) => {
-    const isFlagged = flags.some(
-      (f) => lineNumber >= f.startLine && lineNumber <= f.endLine
-    )
     const isSelected =
       selection && lineNumber >= selection.start && lineNumber <= selection.end
 
-    if (isFlagged) return "bg-red-900/40 border-l-4 border-red-500"
+    // if (isFlagged) return "bg-red-900/40 border-l-4 border-red-500"
     if (isSelected) return "bg-blue-900/30 border-l-4 border-blue-500"
     return "border-l-4 border-transparent hover:bg-white/5"
   }
 
   return (
-    <div className="basis-[50%] overflow-hidden rounded-xl border border-mist-700 bg-mist-900">
+    <div className="flex basis-[50%] flex-col overflow-y-auto rounded-xl border border-mist-700 bg-mist-900">
       <div className="flex items-center justify-between border-b border-mist-700 px-6 py-3">
         <div className="flex items-center gap-2">
-          <div className="h-3 w-3 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]" />
           <span className="">contract.sol</span>
+        </div>
+        <div className="space-x-2">
+          <ContractJsonModal data={MOCK_TRACE} />
+          <ContractTraceGraphModal />
         </div>
       </div>
 
-      <div ref={codeRef} onMouseUp={handleMouseUp} className="group relative">
+      <div
+        ref={codeRef}
+        onMouseUp={handleMouseUp}
+        className="group relative grow overflow-y-auto"
+      >
         <SyntaxHighlighter
           language="solidity"
           style={atomDark}

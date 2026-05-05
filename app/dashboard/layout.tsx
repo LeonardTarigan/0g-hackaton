@@ -7,9 +7,9 @@ const DashboardLayout = ({
   children: React.ReactNode
 }>) => {
   return (
-    <div>
+    <div className="flex h-screen flex-col">
       <Navbar />
-      <main className="p-6">{children}</main>
+      <main className="flex-1 overflow-auto p-6">{children}</main>
     </div>
   )
 }

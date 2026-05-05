@@ -1,14 +1,35 @@
-'use client'
+"use client"
 
-import ContractFlagger from '@/components/sections/contract-flagger'
-import { Button } from '@/components/ui/button'
-import { Field, FieldLabel } from '@/components/ui/field'
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
-import { WarningIcon } from '@phosphor-icons/react'
-import { useState } from 'react'
+import { AnnotationCard } from "@/components/common/AnnotationCard"
+import FeedCard from "@/components/common/FeedCard"
+import ContractFlagger from "@/components/sections/contract-flagger"
+import { Button } from "@/components/ui/button"
+import { Field, FieldLabel } from "@/components/ui/field"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
+import { MOCK_CODE } from "@/data/mock-code"
+import { useState } from "react"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { BroadcastIcon, CodeSimpleIcon, CrosshairIcon } from "@phosphor-icons/react"
+import { Controller, useForm } from "react-hook-form"
+import { z } from "zod"
 
-export interface Flag {
+const flagSchema = z.object({
+  category: z.string().min(1, "Category is required"),
+  severity: z.string().min(1, "Severity is required"),
+  rootCause: z.string().min(5, "Please provide a more detailed analysis"),
+})
+
+type FlagFormValues = z.infer<typeof flagSchema>
+
+export interface Flag extends FlagFormValues {
   startLine: number
   endLine: number
 }
@@ -22,109 +43,164 @@ const DashboardPage = () => {
   const [flags, setFlags] = useState<Flag[]>([])
   const [selection, setSelection] = useState<LineSelection | null>(null)
 
-  const addFlag = () => {
-      if (selection) {
-        setFlags([
-          ...flags,
-          { startLine: selection.start, endLine: selection.end },
-        ])
-        setSelection(null)
-        window.getSelection()?.removeAllRanges()
-      }
+  const {
+    control,
+    handleSubmit,
+    reset,
+    formState: { isValid },
+  } = useForm<FlagFormValues>({
+    resolver: zodResolver(flagSchema),
+    defaultValues: {
+      category: "",
+      severity: "",
+      rootCause: "",
+    },
+  })
+
+  const onSubmit = (data: FlagFormValues) => {
+    if (!selection) return
+
+    const newFlag: Flag = {
+      ...data,
+      startLine: selection.start,
+      endLine: selection.end,
+    }
+
+    setFlags([...flags, newFlag])
+
+    setSelection(null)
+    reset()
+    window.getSelection()?.removeAllRanges()
   }
 
-  console.log(flags)
-
   return (
-    <div className="flex h-[80dvh] w-full gap-6">
-      <section className="flex basis-[20%] flex-col rounded-xl border border-mist-700 bg-mist-900">
-        <h2 className="px-6 py-3 font-bold text-mist-400">LIVE FEED</h2>
+    <div className="flex h-full w-full gap-6">
+      <section className="flex shrink-0 basis-[20%] flex-col rounded-xl border border-mist-700 bg-mist-900">
+        <div className="flex items-center gap-2 px-6 py-3 font-bold text-mist-400">
+          <BroadcastIcon size={24} />
+          <h2>LIVE FEED</h2>
+        </div>
         <div className="grow space-y-3 overflow-y-auto border-t border-mist-700 p-6">
           {[...Array(10)].map((_, index) => (
-            <div
-              key={index}
-              className="flex gap-3 rounded-lg border border-yellow-500 bg-yellow-600/30 p-3 text-yellow-500"
-            >
-              <WarningIcon size={20} />
-              <div className="grow text-xs text-yellow-100/60">
-                <h3 className="mb-1 text-sm font-semibold text-yellow-500">
-                  Anomolous Flow
-                </h3>
-                <p>Protocol: [EVM] Protocol X</p>
-                <p>Type: Pending</p>
-                <p>2s ago</p>
-              </div>
-            </div>
+            <FeedCard key={index} />
           ))}
         </div>
       </section>
 
       <ContractFlagger {...{ flags, selection, setFlags, setSelection }} />
 
-      <section className="flex basis-[30%] flex-col gap-6">
-        <div className="h-full w-full basis-0.5 rounded-xl border border-mist-700 bg-mist-900">
-          <h2 className="px-6 py-3 font-bold text-mist-400 uppercase">
-            Anotate Current Code
-          </h2>
+      <section className="flex shrink-0 basis-[30%] flex-col gap-6">
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="w-full basis-[40%] rounded-xl border border-mist-700 bg-mist-900"
+        >
+          <div className="px-6 py-3 flex items-center gap-2 font-bold text-mist-400 uppercase">
+            <CrosshairIcon size={24}/>
+            <h2>Annotate Contract</h2>
+          </div>
           <div className="space-y-4 border-t border-mist-700 p-6">
+            {/* Category Select */}
             <Field>
-              <FieldLabel htmlFor="input-demo-api-key">Category</FieldLabel>
-              <Select disabled={!selection}>
-                <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="Select category" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="light">Light</SelectItem>
-                    <SelectItem value="dark">Dark</SelectItem>
-                    <SelectItem value="system">System</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+              <FieldLabel>Category</FieldLabel>
+              <Controller
+                name="category"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    disabled={!selection}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="logic">Logic Error</SelectItem>
+                        <SelectItem value="security">Security</SelectItem>
+                        <SelectItem value="optimization">
+                          Optimization
+                        </SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </Field>
+
+            {/* Severity Select */}
             <Field>
-              <FieldLabel htmlFor="input-demo-api-key">Severity</FieldLabel>
-              <Select disabled={!selection}>
-                <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="Select severity" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="low">Low</SelectItem>
-                    <SelectItem value="medium">Medium</SelectItem>
-                    <SelectItem value="high">High</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
+              <FieldLabel>Severity</FieldLabel>
+              <Controller
+                name="severity"
+                control={control}
+                render={({ field }) => (
+                  <Select
+                    onValueChange={field.onChange}
+                    value={field.value}
+                    disabled={!selection}
+                  >
+                    <SelectTrigger className="w-full">
+                      <SelectValue placeholder="Select severity" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectItem value="low">Low</SelectItem>
+                        <SelectItem value="medium">Medium</SelectItem>
+                        <SelectItem value="high">High</SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                )}
+              />
             </Field>
+
             <Field>
-              <FieldLabel htmlFor="textarea-message">
-                Root Cause Analysis
-              </FieldLabel>
-              <Textarea
-                id="textarea-message"
-                placeholder="Type your analysis here."
-                disabled={!selection}
+              <FieldLabel htmlFor="rootCause">Root Cause Analysis</FieldLabel>
+              <Controller
+                name="rootCause"
+                control={control}
+                render={({ field }) => (
+                  <Textarea
+                    {...field}
+                    id="rootCause"
+                    placeholder="Type your analysis here."
+                    disabled={!selection}
+                  />
+                )}
               />
             </Field>
 
             <Button
-              disabled={!selection}
-              onClick={addFlag}
+              type="submit"
+              disabled={!selection || !isValid}
               className="mt-4 w-full"
             >
               Commit Annotation
             </Button>
           </div>
-        </div>
-        <div className="h-full w-full basis-0.5 rounded-xl border border-mist-700 bg-mist-900">
-          <h2 className="px-6 py-3 font-bold text-mist-400 uppercase">
-            Anotated codes
-          </h2>
-          <div className="space-y-4 border-t border-mist-700 p-6">
-            {flags.map((_, index) => (
-              <div key={index}>Flag {index + 1}</div>
-            ))}
+        </form>
+
+        <div className="h-full flex flex-col w-full grow-0 basis-[60%] overflow-auto rounded-xl border border-mist-700 bg-mist-900">
+          <div className="z-10 flex items-center gap-2 border-b border-mist-700 bg-mist-900 px-6 py-3 font-bold text-mist-400 uppercase">
+            <CodeSimpleIcon size={24} />
+            <h2>Annotated codes</h2>
+          </div>
+
+          <div className="grow overflow-y-auto space-y-4 p-6">
+            {flags.length === 0 ? (
+              <div className="flex h-[30dvh] items-center justify-center py-10 text-center text-sm font-medium text-mist-500 italic">
+                No annotations yet.
+              </div>
+            ) : (
+              flags.map((flag, index) => (
+                <AnnotationCard
+                  key={index}
+                  flag={flag}
+                  sourceCode={MOCK_CODE}
+                />
+              ))
+            )}
           </div>
         </div>
       </section>
